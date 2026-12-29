@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace ServiceLib.Common;
 
 /// <summary>
-/// Extension methods for country code utilities
+/// Extension methods for country code and flag utilities.
 /// </summary>
 public static partial class CountryExtension
 {
@@ -13,31 +13,47 @@ public static partial class CountryExtension
     private static partial Regex CountryCodeInParensRegex();
 
     /// <summary>
-    /// Converts an ISO 3166-1 alpha-2 country code to its Unicode flag emoji.
-    /// Example: "US" -> "🇺🇸", "BR" -> "🇧🇷", "IR" -> "🇮🇷"
+    /// Validates and normalizes a raw 2-letter ISO 3166-1 alpha-2 country code (e.g. "de" -> "DE", "uk" -> "GB").
     /// </summary>
-    public static string? CountryToEmoji(this string? countryCode)
+    public static string? NormalizeCountryCode(this string? countryCode)
     {
         if (string.IsNullOrWhiteSpace(countryCode))
         {
             return null;
         }
 
-        var trimmed = countryCode.Trim().ToUpperInvariant();
+        var trimmed = countryCode.Trim();
         if (trimmed.Length != 2
-            || trimmed[0] < 'A' || trimmed[0] > 'Z'
-            || trimmed[1] < 'A' || trimmed[1] > 'Z')
+            || !char.IsAsciiLetter(trimmed[0])
+            || !char.IsAsciiLetter(trimmed[1]))
+        {
+            return null;
+        }
+
+        var upper = trimmed.ToUpperInvariant();
+        return upper == "UK" ? "GB" : upper;
+    }
+
+    /// <summary>
+    /// Converts an ISO 3166-1 alpha-2 country code to its Unicode flag emoji.
+    /// Example: "US" -> "🇺🇸", "BR" -> "🇧🇷", "IR" -> "🇮🇷"
+    /// </summary>
+    public static string? CountryToEmoji(this string? countryCode)
+    {
+        var normalized = countryCode.NormalizeCountryCode();
+        if (normalized == null)
         {
             return null;
         }
 
         return string.Concat(
-            char.ConvertFromUtf32(RegionalIndicatorOffset + (trimmed[0] - 'A')),
-            char.ConvertFromUtf32(RegionalIndicatorOffset + (trimmed[1] - 'A')));
+            char.ConvertFromUtf32(RegionalIndicatorOffset + (normalized[0] - 'A')),
+            char.ConvertFromUtf32(RegionalIndicatorOffset + (normalized[1] - 'A')));
     }
 
     /// <summary>
-    /// Extracts a 2-letter ISO country code from an IpInfo string (e.g. "🇩🇪(DE) 1.2.3.4" or "(BR) 104.25.217.198").
+    /// Extracts a 2-letter ISO country code from an IpInfo string (e.g. "🇩🇪(DE) 1.2.3.4" or "(BR) 104.25.217.198")
+    /// or from a raw 2-letter code.
     /// </summary>
     public static string? ExtractCountryCode(this string? ipInfo)
     {
@@ -49,18 +65,10 @@ public static partial class CountryExtension
         var match = CountryCodeInParensRegex().Match(ipInfo);
         if (match.Success)
         {
-            return match.Groups[1].Value.ToUpperInvariant();
+            return match.Groups[1].Value.NormalizeCountryCode();
         }
 
-        var trimmed = ipInfo.Trim();
-        if (trimmed.Length == 2
-            && char.IsAsciiLetter(trimmed[0])
-            && char.IsAsciiLetter(trimmed[1]))
-        {
-            return trimmed.ToUpperInvariant();
-        }
-
-        return null;
+        return ipInfo.NormalizeCountryCode();
     }
 
     /// <summary>
@@ -69,5 +77,19 @@ public static partial class CountryExtension
     public static string? ToCountryFlag(this string? ipInfo)
     {
         return ipInfo.ExtractCountryCode().CountryToEmoji();
+    }
+
+    /// <summary>
+    /// Opens the embedded PNG flag stream for a 2-letter country code (or IpInfo string), or null if unavailable.
+    /// </summary>
+    public static Stream? GetFlagImageStream(string? countryOrIpInfo)
+    {
+        var code = countryOrIpInfo.ExtractCountryCode();
+        if (code == null)
+        {
+            return null;
+        }
+
+        return typeof(CountryExtension).Assembly.GetManifestResourceStream($"Flags.{code.ToLowerInvariant()}.png");
     }
 }

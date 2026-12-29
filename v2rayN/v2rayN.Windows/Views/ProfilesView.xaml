@@ -18,6 +18,7 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
         <conv:DelayColorConverter x:Key="DelayColorConverter" />
+        <conv:CountryFlagImageConverter x:Key="CountryFlagImageConverter" />
     </UserControl.Resources>
     <Grid>
         <DockPanel>
@@ -295,22 +296,37 @@
                         Binding="{Binding Remarks}"
                         ExName="Remarks"
                         Header="{x:Static resx:ResUI.LvRemarks}" />
-                    <base:MyDGTextColumn
+                    <base:MyDGTemplateColumn
                         x:Name="colCountry"
-                        Width="60"
-                        Binding="{Binding CountryFlag}"
+                        Width="76"
                         ExName="Country"
                         Header="🌍"
-                        SortMemberPath="CountryFlag">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="{x:Type TextBlock}">
-                                <Setter Property="HorizontalAlignment" Value="Center" />
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Setter Property="FontSize" Value="15" />
-                                <Setter Property="ToolTip" Value="{Binding IpInfo}" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </base:MyDGTextColumn>
+                        SortMemberPath="CountryCode">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel
+                                    Margin="4,0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    ToolTip="{Binding CountryTooltip}">
+                                    <Image
+                                        Width="20"
+                                        Height="14"
+                                        Margin="0,0,5,0"
+                                        VerticalAlignment="Center"
+                                        RenderOptions.BitmapScalingMode="HighQuality"
+                                        Source="{Binding CountryCode, Mode=OneWay, Converter={StaticResource CountryFlagImageConverter}}"
+                                        Stretch="Uniform"
+                                        Visibility="{Binding CountryCode, Mode=OneWay, Converter={StaticResource CountryFlagImageConverter}, ConverterParameter=Visible}" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="12"
+                                        Text="{Binding CountryCode, Mode=OneWay}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </base:MyDGTemplateColumn>
                     <base:MyDGTextColumn
                         Width="120"
                         Binding="{Binding Address}"

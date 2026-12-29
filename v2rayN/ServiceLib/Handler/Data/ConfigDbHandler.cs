@@ -841,6 +841,7 @@ public static class ConfigDbHandler
                 EServerColName.DelayVal => lstProfile.OrderBy(t => t.Delay).ToList(),
                 EServerColName.SpeedVal => lstProfile.OrderBy(t => t.Speed).ToList(),
                 EServerColName.IpInfo => lstProfile.OrderBy(t => t.IpInfo).ToList(),
+                EServerColName.Country => lstProfile.OrderBy(t => t.CountryCode).ThenBy(t => t.Delay > 0 ? t.Delay : int.MaxValue).ToList(),
                 EServerColName.SubRemarks => lstProfile.OrderBy(t => t.SubRemarks).ToList(),
                 EServerColName.TodayDown => lstProfile.OrderBy(t => t.TodayDown).ToList(),
                 EServerColName.TodayUp => lstProfile.OrderBy(t => t.TodayUp).ToList(),
@@ -862,6 +863,7 @@ public static class ConfigDbHandler
                 EServerColName.DelayVal => lstProfile.OrderByDescending(t => t.Delay).ToList(),
                 EServerColName.SpeedVal => lstProfile.OrderByDescending(t => t.Speed).ToList(),
                 EServerColName.IpInfo => lstProfile.OrderByDescending(t => t.IpInfo).ToList(),
+                EServerColName.Country => lstProfile.OrderByDescending(t => t.CountryCode).ThenBy(t => t.Delay > 0 ? t.Delay : int.MaxValue).ToList(),
                 EServerColName.SubRemarks => lstProfile.OrderByDescending(t => t.SubRemarks).ToList(),
                 EServerColName.TodayDown => lstProfile.OrderByDescending(t => t.TodayDown).ToList(),
                 EServerColName.TodayUp => lstProfile.OrderByDescending(t => t.TodayUp).ToList(),
@@ -891,6 +893,17 @@ public static class ConfigDbHandler
                 {
                     var maxSort = (lstProfile.Count + 1) * 10;
                     foreach (var item in lstProfile.Where(item => item.Speed <= 0))
+                    {
+                        ProfileExManager.Instance.SetSort(item.IndexId, maxSort);
+                    }
+
+                    break;
+                }
+            case EServerColName.Country:
+            case EServerColName.IpInfo:
+                {
+                    var maxSort = (lstProfile.Count + 1) * 10;
+                    foreach (var item in lstProfile.Where(item => string.IsNullOrEmpty(item.CountryCode)))
                     {
                         ProfileExManager.Instance.SetSort(item.IndexId, maxSort);
                     }

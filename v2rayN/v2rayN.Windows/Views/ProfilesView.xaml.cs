@@ -204,13 +204,12 @@ public partial class ProfilesView
 
     private void LstProfiles_ColumnHeader_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not DataGridColumnHeader colHeader || colHeader.TabIndex < 0 || colHeader.Column == null)
+        if (sender is not DataGridColumnHeader colHeader || colHeader.TabIndex < 0 || colHeader.Column is not IMyDGColumn myCol)
         {
             return;
         }
 
-        var colName = ((MyDGTextColumn)colHeader.Column).ExName;
-        ViewModel?.SortServer(colName);
+        ViewModel?.SortServer(myCol.ExName);
     }
 
     private void menuSelectAll_Click(object sender, RoutedEventArgs e)
@@ -336,14 +335,18 @@ public partial class ProfilesView
             {
                 var remarksIdx = lvColumnItem.FindIndex(t => t.Name.Equals("Remarks", StringComparison.CurrentCultureIgnoreCase));
                 var insertIdx = remarksIdx >= 0 ? remarksIdx + 1 : 0;
-                lvColumnItem.Insert(insertIdx, new ColumnItem { Name = "Country", Width = 60 });
+                lvColumnItem.Insert(insertIdx, new ColumnItem { Name = "Country", Width = 76 });
             }
             var displayIndex = 0;
             foreach (var item in lvColumnItem)
             {
-                foreach (var item2 in lstProfiles.Columns.Cast<MyDGTextColumn>())
+                foreach (var item2 in lstProfiles.Columns)
                 {
-                    if (item2.ExName == item.Name)
+                    if (item2 is not IMyDGColumn myCol)
+                    {
+                        continue;
+                    }
+                    if (myCol.ExName == item.Name)
                     {
                         if (item.Width < 0)
                         {
@@ -378,11 +381,15 @@ public partial class ProfilesView
         try
         {
             List<ColumnItem> lvColumnItem = [];
-            foreach (var item2 in lstProfiles.Columns.Cast<MyDGTextColumn>())
+            foreach (var item2 in lstProfiles.Columns)
             {
+                if (item2 is not IMyDGColumn myCol)
+                {
+                    continue;
+                }
                 lvColumnItem.Add(new()
                 {
-                    Name = item2.ExName,
+                    Name = myCol.ExName,
                     Width = (int)(item2.Visibility == Visibility.Visible ? item2.ActualWidth : -1),
                     Index = item2.DisplayIndex
                 });

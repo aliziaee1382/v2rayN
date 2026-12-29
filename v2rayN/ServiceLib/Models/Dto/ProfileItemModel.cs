@@ -25,11 +25,51 @@ public partial class ProfileItemModel : ReactiveObject
     [Reactive]
     public partial string SpeedVal { get; set; }
 
-    [Reactive]
-    public partial string IpInfo { get; set; }
+    private string _ipInfo = string.Empty;
+    private string _countryCode = string.Empty;
+    private string _countryFlag = string.Empty;
 
-    [Reactive]
-    public partial string CountryFlag { get; set; }
+    public string IpInfo
+    {
+        get => _ipInfo;
+        set
+        {
+            var normalized = value ?? string.Empty;
+            if (string.Equals(_ipInfo, normalized, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _ipInfo = normalized;
+            this.RaisePropertyChanged();
+
+            var code = normalized.ExtractCountryCode() ?? string.Empty;
+            var codeChanged = !string.Equals(_countryCode, code, StringComparison.Ordinal);
+            if (codeChanged)
+            {
+                _countryCode = code;
+                this.RaisePropertyChanged(nameof(CountryCode));
+            }
+
+            var flag = code.CountryToEmoji() ?? string.Empty;
+            if (!string.Equals(_countryFlag, flag, StringComparison.Ordinal))
+            {
+                _countryFlag = flag;
+                this.RaisePropertyChanged(nameof(CountryFlag));
+            }
+
+            this.RaisePropertyChanged(nameof(CountryTooltip));
+        }
+    }
+
+    [JsonIgnore]
+    public string CountryCode => _countryCode;
+
+    [JsonIgnore]
+    public string CountryFlag => _countryFlag;
+
+    [JsonIgnore]
+    public string? CountryTooltip => _countryCode.Length > 0 ? _ipInfo : null;
 
     [Reactive]
     public partial string TodayUp { get; set; }

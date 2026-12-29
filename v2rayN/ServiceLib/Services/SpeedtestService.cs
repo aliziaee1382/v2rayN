@@ -516,6 +516,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             }
             else
             {
+                if (responseTime <= 0)
+                {
+                    ProfileExManager.Instance.SetTestIpInfo(it.IndexId, string.Empty);
+                }
                 await UpdateIpInfoFunc(it.IndexId, ResUI.SpeedtestingSkip);
             }
 

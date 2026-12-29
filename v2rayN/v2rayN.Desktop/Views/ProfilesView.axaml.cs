@@ -372,7 +372,7 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
             {
                 var remarksIdx = lvColumnItem.FindIndex(t => t.Name.Equals("Remarks", StringComparison.CurrentCultureIgnoreCase));
                 var insertIdx = remarksIdx >= 0 ? remarksIdx + 1 : 0;
-                lvColumnItem.Insert(insertIdx, new ColumnItem { Name = "Country", Width = 60 });
+                lvColumnItem.Insert(insertIdx, new ColumnItem { Name = "Country", Width = 84 });
             }
             var displayIndex = 0;
             foreach (var item in lvColumnItem)
@@ -484,6 +484,7 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
             {
                 "ConfigType" => new DataGridColumnValueAccessor<ProfileItemModel, EConfigType>(item => item.ConfigType),
                 "Remarks" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.Remarks),
+                "Country" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.CountryCode),
                 "Address" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.Address),
                 "Network" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.Network),
                 "StreamSecurity" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.StreamSecurity),
