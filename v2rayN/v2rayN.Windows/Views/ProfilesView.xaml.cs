@@ -331,6 +331,13 @@ public partial class ProfilesView
         try
         {
             var lvColumnItem = _config.UiItem.MainColumnItem.OrderBy(t => t.Index).ToList();
+            if (lvColumnItem.Count > 0
+                && !lvColumnItem.Any(t => t.Name.Equals("Country", StringComparison.CurrentCultureIgnoreCase)))
+            {
+                var remarksIdx = lvColumnItem.FindIndex(t => t.Name.Equals("Remarks", StringComparison.CurrentCultureIgnoreCase));
+                var insertIdx = remarksIdx >= 0 ? remarksIdx + 1 : 0;
+                lvColumnItem.Insert(insertIdx, new ColumnItem { Name = "Country", Width = 60 });
+            }
             var displayIndex = 0;
             foreach (var item in lvColumnItem)
             {
@@ -351,7 +358,8 @@ public partial class ProfilesView
                         {
                             item2.Visibility = _config.GuiItem.EnableStatistics ? Visibility.Visible : Visibility.Hidden;
                         }
-                        if (item.Name.Equals("IpInfo", StringComparison.CurrentCultureIgnoreCase))
+                        if (item.Name.Equals("IpInfo", StringComparison.CurrentCultureIgnoreCase)
+                            || item.Name.Equals("Country", StringComparison.CurrentCultureIgnoreCase))
                         {
                             item2.Visibility = _config.SpeedTestItem.IPAPIUrl.IsNotEmpty() && !_config.UiItem.HideColumnIpInfo ? Visibility.Visible : Visibility.Hidden;
                         }

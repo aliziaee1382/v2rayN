@@ -1,12 +1,7 @@
 name: Code Test WebAPI
 
 on:
-  push:
-    branches:
-      - master
-    paths:
-      - 'v2rayN/v2rayN.WebAPI/**'
-      - '.github/workflows/test-WebAPI.yml'
+  workflow_dispatch:
   pull_request:
     branches:
       - master

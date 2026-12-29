@@ -330,6 +330,23 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
+                    <DataGridTemplateColumn
+                        Width="60"
+                        Header="🌍"
+                        SortMemberPath="CountryFlag"
+                        Tag="Country">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontSize="15"
+                                    Text="{Binding Path=CountryFlag, Mode=OneWay}"
+                                    ToolTip.Tip="{Binding Path=IpInfo, Mode=OneWay}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
                     <DataGridTextColumn
                         Width="140"
                         Binding="{Binding Address}"

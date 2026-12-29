@@ -29,6 +29,9 @@ public partial class ProfileItemModel : ReactiveObject
     public partial string IpInfo { get; set; }
 
     [Reactive]
+    public partial string CountryFlag { get; set; }
+
+    [Reactive]
     public partial string TodayUp { get; set; }
 
     [Reactive]

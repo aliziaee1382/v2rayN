@@ -296,6 +296,22 @@
                         ExName="Remarks"
                         Header="{x:Static resx:ResUI.LvRemarks}" />
                     <base:MyDGTextColumn
+                        x:Name="colCountry"
+                        Width="60"
+                        Binding="{Binding CountryFlag}"
+                        ExName="Country"
+                        Header="🌍"
+                        SortMemberPath="CountryFlag">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="HorizontalAlignment" Value="Center" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="FontSize" Value="15" />
+                                <Setter Property="ToolTip" Value="{Binding IpInfo}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </base:MyDGTextColumn>
+                    <base:MyDGTextColumn
                         Width="120"
                         Binding="{Binding Address}"
                         ExName="Address"

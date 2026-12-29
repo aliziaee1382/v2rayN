@@ -13,6 +13,7 @@ public enum EServerColName
     DelayVal,
     SpeedVal,
     IpInfo,
+    Country,
 
     TodayDown,
     TodayUp,

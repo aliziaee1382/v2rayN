@@ -19,7 +19,7 @@
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <DebugType>embedded</DebugType>
         <EventSourceSupport>false</EventSourceSupport>
-        <StackTraceSupport>false</StackTraceSupport>
+        <StackTraceSupport>true</StackTraceSupport>
         <MetricsSupport>false</MetricsSupport>
         <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
         <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>

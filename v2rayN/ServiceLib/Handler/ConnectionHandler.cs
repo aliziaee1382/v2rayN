@@ -3,6 +3,16 @@ namespace ServiceLib.Handler;
 public static class ConnectionHandler
 {
     private static readonly string _tag = "ConnectionHandler";
+    private static readonly SemaphoreSlim _ipInfoSemaphore = new(4, 4);
+
+    // Ordered HTTPS GeoIP fallback endpoints; free HTTP-only endpoints (e.g. ip-api.com) are intentionally excluded.
+    private static readonly string[] FallbackIpApiUrls =
+    [
+        "https://api.ip.sb/geoip",
+        "https://ipwho.is/",
+        "https://ipinfo.io/json",
+        "https://api.country.is/"
+    ];
 
     /// <summary>
     /// Runs ping and IP checks.
@@ -113,38 +123,87 @@ public static class ConnectionHandler
 
     public static async Task<IpInfoResult?> GetIPInfo(DownloadService downloadHandle, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var url = ConfigTextHandler.Config.SpeedTestItem.IPAPIUrl;
-            if (url.IsNullOrEmpty())
-            {
-                return null;
-            }
-
-            var result = await downloadHandle.TryDownloadString(url, cancellationToken);
-            if (result == null)
-            {
-                return null;
-            }
-
-            var ipInfo = JsonUtils.Deserialize<IPAPIInfo>(result);
-            if (ipInfo == null)
-            {
-                return null;
-            }
-
-            var ip = ipInfo.ip ?? ipInfo.clientIp ?? ipInfo.ip_addr ?? ipInfo.query;
-            var country = ipInfo.country_code ?? ipInfo.country ?? ipInfo.countryCode ?? ipInfo.location?.country_code ?? ipInfo.location?.country ?? "unknown";
-
-            return new IpInfoResult(country, ip);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch
+        var candidateUrls = BuildIpApiCandidateUrls(ConfigTextHandler.Config.SpeedTestItem.IPAPIUrl);
+        if (candidateUrls.Count == 0)
         {
             return null;
         }
+
+        await _ipInfoSemaphore.WaitAsync(cancellationToken);
+        try
+        {
+            foreach (var url in candidateUrls)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    var result = await downloadHandle.TryDownloadString(url, cancellationToken);
+                    if (string.IsNullOrWhiteSpace(result))
+                    {
+                        continue;
+                    }
+
+                    var ipInfo = JsonUtils.Deserialize<IPAPIInfo>(result);
+                    if (ipInfo == null)
+                    {
+                        continue;
+                    }
+
+                    var ip = ipInfo.ip ?? ipInfo.clientIp ?? ipInfo.ip_addr ?? ipInfo.query;
+                    var rawCountry = ipInfo.country_code
+                        ?? ipInfo.country
+                        ?? ipInfo.countryCode
+                        ?? ipInfo.location?.country_code
+                        ?? ipInfo.location?.country;
+
+                    var countryCode = rawCountry.ExtractCountryCode();
+                    if (countryCode == null)
+                    {
+                        continue;
+                    }
+
+                    return new IpInfoResult(countryCode, ip);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch
+                {
+                    // Try the next fallback endpoint on error or rate-limit.
+                }
+            }
+
+            return null;
+        }
+        finally
+        {
+            _ipInfoSemaphore.Release();
+        }
+    }
+
+    public static List<string> BuildIpApiCandidateUrls(string? primaryUrl)
+    {
+        var urls = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (!string.IsNullOrWhiteSpace(primaryUrl))
+        {
+            var trimmed = primaryUrl.Trim();
+            if (seen.Add(trimmed))
+            {
+                urls.Add(trimmed);
+            }
+        }
+
+        foreach (var fallback in FallbackIpApiUrls)
+        {
+            if (seen.Add(fallback))
+            {
+                urls.Add(fallback);
+            }
+        }
+
+        return urls;
     }
 }
