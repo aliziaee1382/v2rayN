@@ -10,6 +10,10 @@ on:
     branches:
       - master
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
   actions: read
@@ -19,6 +23,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       target: windows
+      archs: ${{ github.event_name == 'push' && '["x64"]' || '["x64","arm64"]' }}
 
   release-zip:
     if: inputs.release_tag != ''
@@ -30,10 +35,12 @@ jobs:
     secrets: inherit
 
   build-aot:
+    if: github.event_name != 'push' || inputs.release_tag != ''
     uses: ./.github/workflows/build.yml
     with:
       target: windows
       isAot: true
+      archs: '["x64","arm64"]'
 
   release-aot-zip:
     if: inputs.release_tag != ''
