@@ -13,8 +13,7 @@ public partial class StatusBarView : ReactiveUserControl<StatusBarViewModel>
 
         _config = ConfigTextHandler.Config;
 
-        txtRunningServerDisplay.Tapped += TxtRunningServerDisplay_Tapped;
-        txtRunningInfoDisplay.Tapped += TxtRunningServerDisplay_Tapped;
+        bdrRunningServer.Tapped += TxtRunningServerDisplay_Tapped;
 
         this.WhenActivated(disposables =>
         {

@@ -9,9 +9,38 @@
         </Border>
     </Design.PreviewWith>
 
+    <Style Selector="Border.glass-header">
+        <Setter Property="Background" Value="{DynamicResource GlassHeaderBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassAccentBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BoxShadow" Value="0 4 16 0 #1F000000" />
+    </Style>
+
+    <Style Selector="Border.glass-card">
+        <Setter Property="Background" Value="{DynamicResource GlassCardBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <Style Selector="Border.glass-pill">
+        <Setter Property="Background" Value="{DynamicResource GlassPillBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
     <Style Selector="DataGrid">
         <Setter Property="RowHeight" Value="{DynamicResource DataGridRowHeight}" />
-        <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ScrollViewer.AllowAutoHide" Value="True" />
+    </Style>
+
+    <Style Selector="DataGridColumnHeader">
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <Style Selector="PathIcon">
@@ -21,11 +50,16 @@
     </Style>
 
     <Style Selector="TextBox">
-        <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="ScrollViewer.AllowAutoHide" Value="True" />
+    </Style>
+
+    <Style Selector="ComboBox">
+        <Setter Property="CornerRadius" Value="8" />
     </Style>
 
     <Style Selector="ScrollViewer">
-        <Setter Property="AllowAutoHide" Value="False" />
+        <Setter Property="AllowAutoHide" Value="True" />
     </Style>
 
     <Style Selector="TabControl">
@@ -36,18 +70,29 @@
         <Setter Property="Theme" Value="{StaticResource LineTabStrip}" />
     </Style>
 
+    <Style Selector="GridSplitter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="GridSplitter:pointerover">
+        <Setter Property="Background" Value="{DynamicResource GlassHoverBg}" />
+    </Style>
+
     <Style Selector="Button.IconButton">
         <Setter Property="Width" Value="{StaticResource IconButtonWidth}" />
         <Setter Property="Height" Value="{StaticResource IconButtonHeight}" />
         <Setter Property="MinWidth" Value="{StaticResource IconButtonWidth}" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Theme" Value="{DynamicResource BorderlessButton}" />
+    </Style>
+    <Style Selector="Button.IconButton:pointerover">
+        <Setter Property="Background" Value="{DynamicResource GlassHoverBg}" />
     </Style>
 
     <Style Selector="dialogHost|DialogHost">
         <Setter Property="OverlayBackground" Value="{DynamicResource SemiColorOverlayBackground}" />
-        <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
-
+        <Setter Property="Background" Value="{DynamicResource GlassHeaderBg}" />
         <Setter Property="dialogHost:DialogHostStyle.BoxShadow" Value="{DynamicResource SemiShadowElevated}" />
-        <Setter Property="dialogHost:DialogHostStyle.CornerRadius" Value="6" />
+        <Setter Property="dialogHost:DialogHostStyle.CornerRadius" Value="14" />
     </Style>
 </Styles>

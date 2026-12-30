@@ -19,6 +19,7 @@
     <UserControl.Resources>
         <conv:DelayColorConverter x:Key="DelayColorConverter" />
         <conv:CountryFlagImageConverter x:Key="CountryFlagImageConverter" />
+        <conv:ProtocolBadgeConverter x:Key="ProtocolBadgeConverter" />
 
         <DataTemplate x:Key="ColumnFilterValuesTemplate" x:DataType="filtering:IFilterDistinctValuesContext">
             <StackPanel Width="240" Spacing="8">
@@ -102,12 +103,13 @@
             <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
         </Style>
     </UserControl.Styles>
-    <Grid>
+    <Border Padding="8" Classes="glass-card">
         <DockPanel>
-            <WrapPanel Margin="2" DockPanel.Dock="Top">
+            <WrapPanel Margin="2,2,2,8" DockPanel.Dock="Top">
                 <ListBox
                     x:Name="lstGroup"
                     Margin="{StaticResource MarginLr4}"
+                    VerticalAlignment="Center"
                     DisplayMemberBinding="{Binding Remarks}"
                     ItemsSource="{Binding SubItems}"
                     Theme="{DynamicResource PureCardRadioGroupListBox}">
@@ -126,78 +128,78 @@
                     </ListBox.ContextMenu>
                 </ListBox>
 
-                <StackPanel Orientation="Horizontal">
-                    <Button
-                        x:Name="btnEditSub"
-                        Margin="{StaticResource MarginLr4}"
-                        Classes="IconButton Success"
-                        ToolTip.Tip="{x:Static resx:ResUI.menuSubEdit}">
-                        <Button.Content>
-                            <PathIcon Data="{StaticResource SemiIconEdit}" />
-                        </Button.Content>
-                    </Button>
-                    <Button
-                        x:Name="btnAddSub"
-                        Margin="{StaticResource MarginLr4}"
-                        Classes="IconButton Success"
-                        ToolTip.Tip="{x:Static resx:ResUI.menuSubAdd}">
-                        <Button.Content>
-                            <PathIcon Data="{StaticResource SemiIconPlus}" />
-                        </Button.Content>
-                    </Button>
+                <Border
+                    Margin="4,2"
+                    Padding="4,2"
+                    VerticalAlignment="Center"
+                    Classes="glass-pill">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button
+                            x:Name="btnEditSub"
+                            Classes="IconButton Success"
+                            ToolTip.Tip="{x:Static resx:ResUI.menuSubEdit}">
+                            <Button.Content>
+                                <PathIcon Data="{StaticResource SemiIconEdit}" />
+                            </Button.Content>
+                        </Button>
+                        <Button
+                            x:Name="btnAddSub"
+                            Classes="IconButton Success"
+                            ToolTip.Tip="{x:Static resx:ResUI.menuSubAdd}">
+                            <Button.Content>
+                                <PathIcon Data="{StaticResource SemiIconPlus}" />
+                            </Button.Content>
+                        </Button>
 
-                    <TextBox
-                        x:Name="txtServerFilter"
-                        Width="200"
-                        Margin="{StaticResource MarginLr4}"
-                        VerticalContentAlignment="Center"
-                        PlaceholderText="{x:Static resx:ResUI.MsgServerTitle}"
-                        ToolTip.Tip="{x:Static resx:ResUI.MsgServerTitle}" />
+                        <TextBox
+                            x:Name="txtServerFilter"
+                            Width="210"
+                            Margin="4,0"
+                            VerticalContentAlignment="Center"
+                            PlaceholderText="{x:Static resx:ResUI.MsgServerTitle}"
+                            ToolTip.Tip="{x:Static resx:ResUI.MsgServerTitle}" />
 
-                    <Button
-                        x:Name="btnAutofitColumnWidth"
-                        Margin="{StaticResource MarginLr4}"
-                        Classes="IconButton Success"
-                        ToolTip.Tip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
-                        <Button.Content>
-                            <PathIcon Data="{StaticResource SemiIconExpand}" />
-                        </Button.Content>
-                    </Button>
+                        <Button
+                            x:Name="btnAutofitColumnWidth"
+                            Classes="IconButton Success"
+                            ToolTip.Tip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
+                            <Button.Content>
+                                <PathIcon Data="{StaticResource SemiIconExpand}" />
+                            </Button.Content>
+                        </Button>
 
-                    <Button
-                        x:Name="btnFastRealPing"
-                        Margin="{StaticResource MarginLr4}"
-                        Classes="IconButton Success"
-                        ToolTip.Tip="{x:Static resx:ResUI.menuFastRealPing}">
-                        <Button.Content>
-                            <PathIcon Data="{StaticResource SemiIconBolt}" />
-                        </Button.Content>
-                    </Button>
-                    <Button
-                        x:Name="menuMixedTestServer"
-                        Margin="{StaticResource MarginLr4}"
-                        Classes="IconButton Success"
-                        ToolTip.Tip="{x:Static resx:ResUI.menuMixedTestServer}">
-                        <Button.Content>
-                            <PathIcon Data="{StaticResource building_ping}" />
-                        </Button.Content>
-                    </Button>
-
-                </StackPanel>
+                        <Button
+                            x:Name="btnFastRealPing"
+                            Classes="IconButton Success"
+                            ToolTip.Tip="{x:Static resx:ResUI.menuFastRealPing}">
+                            <Button.Content>
+                                <PathIcon Data="{StaticResource SemiIconBolt}" />
+                            </Button.Content>
+                        </Button>
+                        <Button
+                            x:Name="menuMixedTestServer"
+                            Classes="IconButton Success"
+                            ToolTip.Tip="{x:Static resx:ResUI.menuMixedTestServer}">
+                            <Button.Content>
+                                <PathIcon Data="{StaticResource building_ping}" />
+                            </Button.Content>
+                        </Button>
+                    </StackPanel>
+                </Border>
 
             </WrapPanel>
 
             <DataGrid
                 x:Name="lstProfiles"
                 AutoGenerateColumns="False"
-                BorderThickness="1"
+                BorderThickness="0"
                 CanUserAddRows="False"
                 CanUserDeleteRows="False"
                 CanUserHideColumns="True"
                 CanUserReorderColumns="True"
                 CanUserResizeColumns="True"
                 Classes.InsetContent="True"
-                GridLinesVisibility="All"
+                GridLinesVisibility="Horizontal"
                 HeadersVisibility="All"
                 IsReadOnly="False"
                 ItemsSource="{Binding ProfileItems}"
@@ -300,13 +302,32 @@
                 </DataGrid.ContextMenu>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn
-                        Width="130"
-                        Binding="{Binding ConfigType}"
+                    <DataGridTemplateColumn
+                        Width="120"
                         Header="{x:Static resx:ResUI.LvServiceType}"
                         HeaderTemplate="{StaticResource FilterableColumnHeaderTemplate}"
-                        IsReadOnly="True"
-                        Tag="ConfigType" />
+                        SortMemberPath="ConfigType"
+                        Tag="ConfigType">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Margin="6,0"
+                                    Padding="8,2"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Background="{Binding ConfigType, Mode=OneWay, Converter={StaticResource ProtocolBadgeConverter}, ConverterParameter=Background}"
+                                    BorderBrush="{Binding ConfigType, Mode=OneWay, Converter={StaticResource ProtocolBadgeConverter}, ConverterParameter=Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                    <TextBlock
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="{Binding ConfigType, Mode=OneWay, Converter={StaticResource ProtocolBadgeConverter}}"
+                                        Text="{Binding ConfigType, Mode=OneWay}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
 
                     <DataGridTemplateColumn
                         Header="{x:Static resx:ResUI.LvRemarks}"
@@ -315,16 +336,20 @@
                         Tag="Remarks">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="{StaticResource MarginLr8}" Orientation="Horizontal">
+                                <StackPanel
+                                    Margin="{StaticResource MarginLr8}"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="4">
                                     <Label
-                                        Margin="{StaticResource MarginLr4}"
-                                        Classes="Solid Red"
+                                        Margin="0,0,2,0"
+                                        Classes="Solid Green"
                                         Content="{x:Static resx:ResUI.TipActiveServer}"
                                         IsVisible="{Binding IsActive}"
                                         Theme="{DynamicResource TagLabel}" />
                                     <TextBlock
-                                        HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
+                                        FontWeight="Medium"
                                         Text="{Binding Remarks}" />
                                 </StackPanel>
                             </DataTemplate>
@@ -332,40 +357,49 @@
                     </DataGridTemplateColumn>
 
                     <DataGridTemplateColumn
-                        Width="84"
+                        Width="88"
                         Header="🌍"
                         HeaderTemplate="{StaticResource FilterableColumnHeaderTemplate}"
                         SortMemberPath="CountryCode"
                         Tag="Country">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <StackPanel
+                                <Border
                                     Margin="4,0"
+                                    Padding="6,2"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Orientation="Horizontal"
-                                    Spacing="5"
+                                    Classes="glass-pill"
+                                    CornerRadius="6"
+                                    IsVisible="{Binding Path=CountryCode, Mode=OneWay, Converter={StaticResource CountryFlagImageConverter}, ConverterParameter=Visible}"
                                     ToolTip.Tip="{Binding Path=CountryTooltip, Mode=OneWay}">
-                                    <StackPanel.ContextMenu>
+                                    <Border.ContextMenu>
                                         <ContextMenu>
                                             <MenuItem
                                                 Click="CopyIpInfo_Click"
                                                 CommandParameter="{Binding IpInfo}"
                                                 Header="{x:Static resx:ResUI.menuEditCopy}" />
                                         </ContextMenu>
-                                    </StackPanel.ContextMenu>
-                                    <Image
-                                        Width="20"
-                                        Height="14"
+                                    </Border.ContextMenu>
+                                    <StackPanel
                                         VerticalAlignment="Center"
-                                        IsVisible="{Binding Path=CountryCode, Mode=OneWay, Converter={StaticResource CountryFlagImageConverter}, ConverterParameter=Visible}"
-                                        Source="{Binding Path=CountryCode, Mode=OneWay, Converter={StaticResource CountryFlagImageConverter}}"
-                                        Stretch="Uniform" />
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        FontSize="12"
-                                        Text="{Binding Path=CountryCode, Mode=OneWay}" />
-                                </StackPanel>
+                                        Orientation="Horizontal"
+                                        Spacing="5">
+                                        <Border ClipToBounds="True" CornerRadius="2">
+                                            <Image
+                                                Width="20"
+                                                Height="14"
+                                                VerticalAlignment="Center"
+                                                Source="{Binding Path=CountryCode, Mode=OneWay, Converter={StaticResource CountryFlagImageConverter}}"
+                                                Stretch="Uniform" />
+                                        </Border>
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Text="{Binding Path=CountryCode, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Border>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -405,17 +439,28 @@
                         IsReadOnly="True"
                         Tag="SubRemarks" />
                     <DataGridTemplateColumn
+                        Width="105"
                         Header="{x:Static resx:ResUI.LvTestDelay}"
                         SortMemberPath="Delay"
                         Tag="DelayVal">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock
-                                    Margin="{StaticResource MarginLr8}"
+                                <Border
+                                    Margin="6,0"
+                                    Padding="8,2"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
-                                    Foreground="{Binding Delay, Converter={StaticResource DelayColorConverter}}"
-                                    Text="{Binding Path=DelayVal, Mode=OneWay}" />
+                                    Background="{Binding Delay, Mode=OneWay, Converter={StaticResource DelayColorConverter}, ConverterParameter=Background}"
+                                    BorderBrush="{Binding Delay, Mode=OneWay, Converter={StaticResource DelayColorConverter}, ConverterParameter=Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    IsVisible="{Binding Delay, Mode=OneWay, Converter={StaticResource DelayColorConverter}, ConverterParameter=Visible}">
+                                    <TextBlock
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="{Binding Delay, Mode=OneWay, Converter={StaticResource DelayColorConverter}}"
+                                        Text="{Binding Path=DelayVal, Mode=OneWay}" />
+                                </Border>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -476,5 +521,5 @@
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>
-    </Grid>
+    </Border>
 </UserControl>
