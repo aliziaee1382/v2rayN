@@ -22,6 +22,7 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
 
         menuSelectAll.Click += menuSelectAll_Click;
         btnAutofitColumnWidth.Click += BtnAutofitColumnWidth_Click;
+        btnConnectBestServer.Click += BtnConnectBestServer_Click;
         txtServerFilter.KeyDown += TxtServerFilter_KeyDown;
         lstProfiles.KeyDown += LstProfiles_KeyDown;
         lstProfiles.SelectionChanged += lstProfiles_SelectionChanged;
@@ -315,6 +316,40 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
     private void BtnAutofitColumnWidth_Click(object? sender, RoutedEventArgs e)
     {
         AutofitColumnWidth();
+    }
+
+    private async void BtnConnectBestServer_Click(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel == null)
+        {
+            return;
+        }
+
+        var best = ViewModel.ProfileItems
+            .Where(it => it.Delay > 0
+                && !string.Equals(it.Address, "0.0.0.0", StringComparison.Ordinal))
+            .OrderBy(it => it.Delay)
+            .FirstOrDefault();
+
+        if (best == null)
+        {
+            NoticeManager.Instance.Enqueue("No tested server with positive delay found — run Real Ping first.");
+            return;
+        }
+
+        var targetId = best.IndexId;
+        var countryPart = string.IsNullOrEmpty(best.CountryCode) ? string.Empty : $"[{best.CountryCode}] ";
+        var summary = $"{countryPart}{best.Remarks} ({best.Delay} ms)";
+
+        await ViewModel.SetDefaultServer(targetId);
+        var refreshed = ViewModel.ProfileItems.FirstOrDefault(it => it.IndexId == targetId);
+        if (refreshed != null)
+        {
+            lstProfiles.SelectedItem = refreshed;
+            lstProfiles.ScrollIntoView(refreshed, null);
+        }
+
+        NoticeManager.Instance.Enqueue($"Connected to best server: {summary}");
     }
 
     private void AutofitColumnWidth()

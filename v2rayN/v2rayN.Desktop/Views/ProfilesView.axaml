@@ -184,6 +184,25 @@
                                 <PathIcon Data="{StaticResource building_ping}" />
                             </Button.Content>
                         </Button>
+                        <Button
+                            x:Name="btnConnectBestServer"
+                            Padding="8,2"
+                            VerticalAlignment="Center"
+                            Classes="Success"
+                            CornerRadius="8"
+                            ToolTip.Tip="Connect to the lowest-latency healthy server in the current list">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon
+                                    Width="14"
+                                    Height="14"
+                                    Data="{StaticResource SemiIconBolt}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Text="Best" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Border>
 

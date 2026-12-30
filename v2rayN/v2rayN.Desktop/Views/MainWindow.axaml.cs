@@ -15,6 +15,7 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
 {
     private static Config _config;
     private readonly WindowNotificationManager? _manager;
+    private readonly WindowNotificationManager? _ipAlertManager;
     private CheckUpdateView? _checkUpdateView;
     private BackupAndRestoreView? _backupAndRestoreView;
     private SubscriptionWorkflowView? _subscriptionWorkflowView;
@@ -30,6 +31,7 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
     private CancellationTokenSource? _liveIpCts;
     private bool _isCheckingLiveIp;
     private string? _lastLiveIpKey;
+    private string? _lastLiveIpDisplay;
     private static readonly IBrush LiveIpIdleBrush = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
     private static readonly IBrush LiveIpOkBrush = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
     private static readonly IBrush LiveIpChangedBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
@@ -40,6 +42,7 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
 
         _config = ConfigTextHandler.Config;
         _manager = new WindowNotificationManager(TopLevel.GetTopLevel(this)) { MaxItems = 3, Position = NotificationPosition.TopRight };
+        _ipAlertManager = new WindowNotificationManager(TopLevel.GetTopLevel(this)) { MaxItems = 2, Position = NotificationPosition.BottomRight };
 
         KeyDown += MainWindow_KeyDown;
         menuSettingsSetUWP.Click += MenuSettingsSetUWP_Click;
@@ -53,6 +56,15 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
         conTheme.Content ??= new ThemeSettingView();
 
         bdrLiveIp.Tapped += (_, _) => _ = RefreshLiveIpAsync(force: true);
+        menuCopyLiveIp.Click += async (_, _) =>
+        {
+            if (!string.IsNullOrWhiteSpace(_lastLiveIpDisplay))
+            {
+                await AvaUtils.SetClipboardData(this, _lastLiveIpDisplay);
+                NoticeManager.Instance.Enqueue(ResUI.OperationSuccess);
+            }
+        };
+        menuRefreshLiveIp.Click += (_, _) => _ = RefreshLiveIpAsync(force: true);
         _liveIpTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(10)
@@ -701,17 +713,29 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
                 if (ipInfo is { Country.Length: > 0 } info)
                 {
                     var key = $"{info.Country}|{info.Ip}";
+                    var display = string.IsNullOrWhiteSpace(info.Ip)
+                        ? info.Country
+                        : $"{info.Country} • {info.Ip}";
+                    var previousDisplay = _lastLiveIpDisplay;
                     var changed = _lastLiveIpKey != null && !string.Equals(_lastLiveIpKey, key, StringComparison.Ordinal);
                     _lastLiveIpKey = key;
+                    _lastLiveIpDisplay = display;
 
                     var bitmap = _liveIpFlagConverter.Convert(info.Country, typeof(IImage), null, CultureInfo.InvariantCulture) as Bitmap;
                     imgLiveIpFlag.Source = bitmap;
                     imgLiveIpFlag.IsVisible = bitmap != null;
 
-                    txtLiveIp.Text = string.IsNullOrWhiteSpace(info.Ip)
-                        ? info.Country
-                        : $"{info.Country} • {info.Ip}";
+                    txtLiveIp.Text = display;
                     elLiveIpDot.Fill = changed ? LiveIpChangedBrush : LiveIpOkBrush;
+
+                    if (changed)
+                    {
+                        _ipAlertManager?.Show(new Avalonia.Controls.Notifications.Notification(
+                            "⚠ Exit IP Changed",
+                            $"{previousDisplay}  →  {display}\nBe careful — your exit IP changed unexpectedly.",
+                            NotificationType.Warning,
+                            TimeSpan.FromSeconds(8)));
+                    }
 
                     var suffix = changed ? " (IP changed!)" : string.Empty;
                     ToolTip.SetTip(bdrLiveIp, $"Exit IP: {info.Country} {info.Ip}{suffix}\nUpdated: {DateTime.Now:HH:mm:ss} • Click to refresh");

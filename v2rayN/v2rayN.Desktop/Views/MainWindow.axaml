@@ -41,6 +41,12 @@
                                 Classes="glass-pill"
                                 Cursor="Hand"
                                 ToolTip.Tip="Current exit IP (updates every 10s — click to refresh)">
+                                <Border.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem x:Name="menuCopyLiveIp" Header="{x:Static resx:ResUI.menuEditCopy}" />
+                                        <MenuItem x:Name="menuRefreshLiveIp" Header="{x:Static resx:ResUI.menuReload}" />
+                                    </ContextMenu>
+                                </Border.ContextMenu>
                                 <StackPanel
                                     VerticalAlignment="Center"
                                     Orientation="Horizontal"
