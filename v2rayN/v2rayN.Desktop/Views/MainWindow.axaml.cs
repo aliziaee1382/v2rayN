@@ -2,8 +2,11 @@ using Avalonia.Controls.Notifications;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using DialogHostAvalonia;
+using ServiceLib.Helper;
+using ServiceLib.Services;
 using v2rayN.Desktop.Base;
 using v2rayN.Desktop.Common;
+using v2rayN.Desktop.Converters;
 using v2rayN.Desktop.Manager;
 
 namespace v2rayN.Desktop.Views;
@@ -22,6 +25,15 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
     private ClashConnectionsView? _clashConnectionsView;
     private ClashProxiesView? _clashProxiesView;
 
+    private readonly DispatcherTimer _liveIpTimer;
+    private readonly CountryFlagImageConverter _liveIpFlagConverter = new();
+    private CancellationTokenSource? _liveIpCts;
+    private bool _isCheckingLiveIp;
+    private string? _lastLiveIpKey;
+    private static readonly IBrush LiveIpIdleBrush = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+    private static readonly IBrush LiveIpOkBrush = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
+    private static readonly IBrush LiveIpChangedBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
+
     public MainWindow()
     {
         InitializeComponent();
@@ -39,6 +51,18 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
         menuClose.Click += MenuClose_Click;
 
         conTheme.Content ??= new ThemeSettingView();
+
+        bdrLiveIp.Tapped += (_, _) => _ = RefreshLiveIpAsync(force: true);
+        _liveIpTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(10)
+        };
+        _liveIpTimer.Tick += (_, _) => _ = RefreshLiveIpAsync(force: false);
+        _liveIpTimer.Start();
+        if (!Design.IsDesignMode)
+        {
+            _ = RefreshLiveIpAsync(force: true);
+        }
 
         this.WhenActivated(disposables =>
         {
@@ -341,6 +365,7 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
             _blCloseByUser = b;
         }
         StorageUI();
+        StopLiveIpMonitor();
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             HotkeyManager.Instance.Dispose();
@@ -623,6 +648,98 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
         if (sender is MenuItem item)
         {
             ProcUtils.ProcessStart(item.Tag?.ToString());
+        }
+    }
+
+    private void StopLiveIpMonitor()
+    {
+        try
+        {
+            _liveIpTimer.Stop();
+            _liveIpCts?.Cancel();
+            _liveIpCts?.Dispose();
+            _liveIpCts = null;
+        }
+        catch
+        {
+            // Ignore
+        }
+    }
+
+    private async Task RefreshLiveIpAsync(bool force)
+    {
+        if (Design.IsDesignMode || _isCheckingLiveIp)
+        {
+            return;
+        }
+
+        if (!force && (!IsVisible || WindowState == WindowState.Minimized))
+        {
+            return;
+        }
+
+        _isCheckingLiveIp = true;
+        CancellationTokenSource? cts = null;
+        try
+        {
+            cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            _liveIpCts = cts;
+
+            var localPort = ConfigTextHandler.GetLocalPort();
+            IpInfoResult? ipInfo = await Task.Run(async () =>
+            {
+                using var downloadHandle = new DownloadService
+                {
+                    Handler = HttpClientHelper.CreateSocketsHttpHandler(true, new(), localPort),
+                    DisposeHandler = true,
+                };
+                return await ConnectionHandler.GetIPInfo(downloadHandle, cts.Token).ConfigureAwait(false);
+            }, cts.Token);
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (ipInfo is { Country.Length: > 0 } info)
+                {
+                    var key = $"{info.Country}|{info.Ip}";
+                    var changed = _lastLiveIpKey != null && !string.Equals(_lastLiveIpKey, key, StringComparison.Ordinal);
+                    _lastLiveIpKey = key;
+
+                    var bitmap = _liveIpFlagConverter.Convert(info.Country, typeof(IImage), null, CultureInfo.InvariantCulture) as Bitmap;
+                    imgLiveIpFlag.Source = bitmap;
+                    imgLiveIpFlag.IsVisible = bitmap != null;
+
+                    txtLiveIp.Text = string.IsNullOrWhiteSpace(info.Ip)
+                        ? info.Country
+                        : $"{info.Country} • {info.Ip}";
+                    elLiveIpDot.Fill = changed ? LiveIpChangedBrush : LiveIpOkBrush;
+
+                    var suffix = changed ? " (IP changed!)" : string.Empty;
+                    ToolTip.SetTip(bdrLiveIp, $"Exit IP: {info.Country} {info.Ip}{suffix}\nUpdated: {DateTime.Now:HH:mm:ss} • Click to refresh");
+                }
+                else
+                {
+                    imgLiveIpFlag.IsVisible = false;
+                    txtLiveIp.Text = "—";
+                    elLiveIpDot.Fill = LiveIpIdleBrush;
+                    ToolTip.SetTip(bdrLiveIp, $"Exit IP unavailable • Checked: {DateTime.Now:HH:mm:ss}\nClick to retry");
+                }
+            });
+        }
+        catch
+        {
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                elLiveIpDot.Fill = LiveIpIdleBrush;
+            });
+        }
+        finally
+        {
+            if (ReferenceEquals(_liveIpCts, cts))
+            {
+                _liveIpCts = null;
+            }
+            cts?.Dispose();
+            _isCheckingLiveIp = false;
         }
     }
 

@@ -33,7 +33,42 @@
                             VerticalAlignment="Center"
                             DockPanel.Dock="Right"
                             Orientation="Horizontal"
-                            Spacing="4">
+                            Spacing="6">
+                            <Border
+                                x:Name="bdrLiveIp"
+                                Padding="8,3"
+                                VerticalAlignment="Center"
+                                Classes="glass-pill"
+                                Cursor="Hand"
+                                ToolTip.Tip="Current exit IP (updates every 10s — click to refresh)">
+                                <StackPanel
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="6">
+                                    <Ellipse
+                                        x:Name="elLiveIpDot"
+                                        Width="7"
+                                        Height="7"
+                                        VerticalAlignment="Center"
+                                        Fill="#94A3B8" />
+                                    <Border ClipToBounds="True" CornerRadius="2">
+                                        <Image
+                                            x:Name="imgLiveIpFlag"
+                                            Width="20"
+                                            Height="14"
+                                            VerticalAlignment="Center"
+                                            IsVisible="False"
+                                            Stretch="Uniform" />
+                                    </Border>
+                                    <TextBlock
+                                        x:Name="txtLiveIp"
+                                        VerticalAlignment="Center"
+                                        FontFamily="Consolas, Monospace"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Text="—" />
+                                </StackPanel>
+                            </Border>
                             <Button
                                 x:Name="btnNewUpdate"
                                 Padding="10,4"

@@ -3,13 +3,13 @@
         <ResourceDictionary x:Key="Default">
             <SolidColorBrush x:Key="GlassWindowFallback" Color="#EEF2FF" />
             <LinearGradientBrush x:Key="GlassWindowOverlay" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Offset="0.0" Color="#B8F5F3FF" />
-                <GradientStop Offset="0.5" Color="#B0EFF6FF" />
-                <GradientStop Offset="1.0" Color="#B8ECFEFF" />
+                <GradientStop Offset="0.0" Color="#59F5F3FF" />
+                <GradientStop Offset="0.5" Color="#52EFF6FF" />
+                <GradientStop Offset="1.0" Color="#59ECFEFF" />
             </LinearGradientBrush>
-            <SolidColorBrush x:Key="GlassHeaderBg" Color="#CCFFFFFF" />
-            <SolidColorBrush x:Key="GlassCardBg" Color="#A6FFFFFF" />
-            <SolidColorBrush x:Key="GlassPillBg" Color="#CCF1F5F9" />
+            <SolidColorBrush x:Key="GlassHeaderBg" Color="#80FFFFFF" />
+            <SolidColorBrush x:Key="GlassCardBg" Color="#66FFFFFF" />
+            <SolidColorBrush x:Key="GlassPillBg" Color="#80F1F5F9" />
             <SolidColorBrush x:Key="GlassHoverBg" Color="#246366F1" />
             <SolidColorBrush x:Key="GlassBorderBrush" Color="#26475569" />
             <LinearGradientBrush x:Key="GlassAccentBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
@@ -28,13 +28,13 @@
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="GlassWindowFallback" Color="#0B0F1A" />
             <LinearGradientBrush x:Key="GlassWindowOverlay" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Offset="0.0" Color="#A60E1024" />
-                <GradientStop Offset="0.5" Color="#9E0B1120" />
-                <GradientStop Offset="1.0" Color="#A6091624" />
+                <GradientStop Offset="0.0" Color="#4D0E1024" />
+                <GradientStop Offset="0.5" Color="#420B1120" />
+                <GradientStop Offset="1.0" Color="#4D091624" />
             </LinearGradientBrush>
-            <SolidColorBrush x:Key="GlassHeaderBg" Color="#8C151C30" />
-            <SolidColorBrush x:Key="GlassCardBg" Color="#6B131A2C" />
-            <SolidColorBrush x:Key="GlassPillBg" Color="#731E2942" />
+            <SolidColorBrush x:Key="GlassHeaderBg" Color="#59151C30" />
+            <SolidColorBrush x:Key="GlassCardBg" Color="#44131A2C" />
+            <SolidColorBrush x:Key="GlassPillBg" Color="#551E2942" />
             <SolidColorBrush x:Key="GlassHoverBg" Color="#336366F1" />
             <SolidColorBrush x:Key="GlassBorderBrush" Color="#2E94A3B8" />
             <LinearGradientBrush x:Key="GlassAccentBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">

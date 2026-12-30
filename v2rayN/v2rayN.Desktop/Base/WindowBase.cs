@@ -6,8 +6,8 @@ public class WindowBase<TViewModel> : ReactiveWindow<TViewModel> where TViewMode
     {
         TransparencyLevelHint =
         [
-            WindowTransparencyLevel.Mica,
             WindowTransparencyLevel.AcrylicBlur,
+            WindowTransparencyLevel.Mica,
             WindowTransparencyLevel.Blur,
             WindowTransparencyLevel.None
         ];

@@ -18,6 +18,7 @@
             <Border
                 Margin="6,0,0,0"
                 Padding="10,4"
+                MinWidth="115"
                 VerticalAlignment="Center"
                 Classes="glass-pill"
                 DockPanel.Dock="Right">
@@ -88,7 +89,7 @@
                 Spacing="6">
                 <ComboBox
                     x:Name="cmbSystemProxy"
-                    Width="156"
+                    Width="188"
                     VerticalAlignment="Center"
                     ToolTip.Tip="{x:Static resx:ResUI.menuSystemproxy}">
                     <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}" />
@@ -99,7 +100,7 @@
 
                 <ComboBox
                     x:Name="cmbRoutings2"
-                    Width="156"
+                    Width="195"
                     VerticalAlignment="Center"
                     DisplayMemberBinding="{Binding Remarks}"
                     ItemsSource="{Binding RoutingItems}"

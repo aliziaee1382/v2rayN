@@ -153,7 +153,7 @@
 
                         <TextBox
                             x:Name="txtServerFilter"
-                            Width="210"
+                            Width="240"
                             Margin="4,0"
                             VerticalContentAlignment="Center"
                             PlaceholderText="{x:Static resx:ResUI.MsgServerTitle}"
@@ -412,7 +412,7 @@
                         IsReadOnly="True"
                         Tag="Address" />
                     <DataGridTextColumn
-                        Width="60"
+                        Width="72"
                         Binding="{Binding Port}"
                         Header="{x:Static resx:ResUI.LvPort}"
                         IsReadOnly="True"
@@ -432,14 +432,14 @@
                         IsReadOnly="True"
                         Tag="StreamSecurity" />
                     <DataGridTextColumn
-                        Width="130"
+                        Width="145"
                         Binding="{Binding SubRemarks}"
                         Header="{x:Static resx:ResUI.LvSubscription}"
                         HeaderTemplate="{StaticResource FilterableColumnHeaderTemplate}"
                         IsReadOnly="True"
                         Tag="SubRemarks" />
                     <DataGridTemplateColumn
-                        Width="105"
+                        Width="118"
                         Header="{x:Static resx:ResUI.LvTestDelay}"
                         SortMemberPath="Delay"
                         Tag="DelayVal">
@@ -465,7 +465,7 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     <DataGridTextColumn
-                        Width="100"
+                        Width="120"
                         Binding="{Binding SpeedVal}"
                         Header="{x:Static resx:ResUI.LvTestSpeed}"
                         IsReadOnly="True"
